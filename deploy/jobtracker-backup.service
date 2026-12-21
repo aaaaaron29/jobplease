@@ -1,0 +1,22 @@
+# Nightly SQLite backup of the job tracker (triggered by jobtracker-backup.timer).
+# Installed by deploy/install.sh.
+
+[Unit]
+Description=Job tracker database backup
+
+[Service]
+Type=oneshot
+User=jobtracker
+Group=jobtracker
+Environment=JT_HOME=/opt/jobtracker
+EnvironmentFile=-/opt/jobtracker/backup.env
+ExecStart=/bin/bash /opt/jobtracker/app/deploy/backup.sh
+Nice=15
+IOSchedulingClass=idle
+MemoryMax=256M
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/opt/jobtracker/backups

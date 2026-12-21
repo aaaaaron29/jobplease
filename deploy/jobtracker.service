@@ -1,0 +1,54 @@
+# Job tracker API (FastAPI + in-app Gmail poller), listening on localhost only.
+# A reverse proxy (nginx or Caddy) terminates HTTPS in front of it; see deploy/README.md.
+# Installed by deploy/install.sh to /etc/systemd/system/jobtracker.service.
+
+[Unit]
+Description=Job tracker API
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=jobtracker
+Group=jobtracker
+WorkingDirectory=/opt/jobtracker/app
+Environment=ENV_FILE=/opt/jobtracker/.env
+Environment=PYTHONUNBUFFERED=1
+# One worker only: the email poller runs as a thread inside the app.
+ExecStart=/opt/jobtracker/venv/bin/python -m uvicorn backend.main:app \
+    --host 127.0.0.1 --port 8010 --workers 1 --no-server-header --timeout-graceful-shutdown 10
+Restart=on-failure
+RestartSec=5
+
+# Resource limits, so the tracker can't starve other services on the VPS.
+MemoryHigh=768M
+MemoryMax=1G
+CPUQuota=100%
+Nice=10
+TasksMax=128
+
+# Sandboxing: read-only system, writable data directory only.
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/jobtracker/data
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+RestrictNamespaces=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+LockPersonality=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+SystemCallArchitectures=native
+CapabilityBoundingSet=
+AmbientCapabilities=
+
+[Install]
+WantedBy=multi-user.target
