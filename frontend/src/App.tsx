@@ -189,16 +189,11 @@ function Inner({ onLogout }: { onLogout: () => void }) {
       )}
       <header className="bg-card border-b border-border">
         <div className="max-w-[1400px] mx-auto px-6 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3" title={`Dates and times are shown in ${getAppTimeZone()} (${tzLabel})`}>
             <div className="w-9 h-9 rounded-lg bg-accent text-white flex items-center justify-center">
               <Briefcase size={18} />
             </div>
-            <div>
-              <h1 className="text-lg font-semibold">Job Tracker</h1>
-              <p className="text-xs text-muted" title={`Dates and times are shown in ${getAppTimeZone()}`}>
-                Single user · {tzLabel}
-              </p>
-            </div>
+            <h1 className="text-lg font-semibold">jobplease</h1>
           </div>
           <nav className="flex rounded-md border border-border overflow-hidden">
             <button

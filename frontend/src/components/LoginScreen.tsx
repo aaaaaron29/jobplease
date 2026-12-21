@@ -31,7 +31,7 @@ export function LoginScreen({ onLoggedIn }: { onLoggedIn: () => void }) {
             <Briefcase size={18} />
           </div>
           <div>
-            <h1 className="text-lg font-semibold">Job Tracker</h1>
+            <h1 className="text-lg font-semibold">jobplease</h1>
             <p className="text-xs text-muted">Sign in to continue</p>
           </div>
         </div>
