@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Briefcase, Download, Search, Settings as SettingsIcon, LayoutGrid, Table as TableIcon, AlertCircle, Trash2, BarChart2, MessageSquare, LogOut, Inbox, CalendarClock } from "lucide-react";
+import { Briefcase, Download, Upload, Search, Settings as SettingsIcon, LayoutGrid, Table as TableIcon, AlertCircle, Trash2, BarChart2, MessageSquare, LogOut, Inbox, CalendarClock } from "lucide-react";
 import { api, auth, deadlines, email, ApiError, AUTH_REQUIRED_EVENT, DEMO } from "./api";
 import { LoginScreen } from "./components/LoginScreen";
 import { InboxView } from "./components/InboxView";
@@ -15,6 +15,7 @@ import { TableView } from "./components/TableView";
 import { KanbanView } from "./components/KanbanView";
 import { JobPanel, panelFromScrape } from "./components/JobPanel";
 import { SettingsModal } from "./components/SettingsModal";
+import { ImportModal } from "./components/ImportModal";
 import { GoalsView } from "./components/GoalsView";
 import { OutreachView } from "./components/OutreachView";
 import { isStale } from "./lib/utils";
@@ -36,6 +37,7 @@ function Inner({ onLogout }: { onLogout: () => void }) {
   const [selected, setSelected] = useState<Set<number>>(new Set());
   const [followUpDays, setFollowUpDays] = useState(14);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
   const [bulkStatus, setBulkStatus] = useState<Status>("Applied");
   const [confirmBulkDelete, setConfirmBulkDelete] = useState(false);
   const [upcoming, setUpcoming] = useState<Deadline[]>([]);
@@ -238,6 +240,7 @@ function Inner({ onLogout }: { onLogout: () => void }) {
                 </span>
               )}
             </button>
+            <button className="btn-secondary" onClick={() => setImportOpen(true)} title="Add jobs from a CSV file"><Upload size={16} /> Import CSV</button>
             {DEMO
               ? <button className="btn-secondary" onClick={api.exportDemoCsv}><Download size={16} /> Export CSV</button>
               : <a href={api.exportCsvUrl()} className="btn-secondary"><Download size={16} /> Export CSV</a>}
@@ -373,6 +376,7 @@ function Inner({ onLogout }: { onLogout: () => void }) {
           onClose={() => setMatchPrompt(null)}
         />
       )}
+      <ImportModal open={importOpen} jobs={jobs} onClose={() => setImportOpen(false)} onDone={refresh} />
       <SettingsModal
         open={settingsOpen}
         onClose={() => setSettingsOpen(false)}
