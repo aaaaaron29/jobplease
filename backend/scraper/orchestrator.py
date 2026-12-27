@@ -9,6 +9,7 @@ from backend import config, llm
 from .url_guard import BlockedURLError, check_url
 from .greenhouse import scrape_greenhouse
 from .jsonld import extract_jsonld
+from .ultipro import is_ultipro, parse_ultipro
 from .html_parse import parse_html
 from .playwright_scrape import fetch_with_playwright
 from .llm_extract import llm_extract
@@ -95,6 +96,15 @@ def _scrape_job(url: str) -> dict:
         return result
 
     html = _fetch(url)
+
+    # UltiPro pages are rendered by JavaScript but embed the posting as JSON.
+    if html and is_ultipro(url):
+        data = parse_ultipro(html)
+        if data and not _empty(data):
+            result.update(data)
+            result["source"] = "ultipro"
+            result["partial"] = False
+            return result
 
     # Tier 1: JSON-LD
     if html:

@@ -69,3 +69,47 @@ def test_find_work_mode():
     assert find_work_mode("", "We have an in-office work environment.") == "Onsite"
     assert find_work_mode("", "This is a fully remote position.") == "Remote"
     assert find_work_mode("Austin, TX", "Great benefits.") == ""
+
+
+# ── UltiPro ──────────────────────────────────────────────────────────────────
+
+from backend.scraper.ultipro import is_ultipro, parse_ultipro  # noqa: E402
+
+
+def _ultipro_page(**over):
+    opp = {
+        "Title": "Data Engineer",
+        "Locations": [{"LocalizedName": "Madison, WI", "Address": {"City": "Madison", "State": {"Code": "WI"}}}],
+        "PostedDate": "2026-12-10T15:00:00Z",
+        "Description": "<p>Lakeview College, a private college, seeks a Data Engineer.</p>"
+                       "<p>Lakeview offers a hybrid schedule.</p><p>Salary range: $70,000 - $85,000 annually.</p>",
+        "CompensationAnnualMinimum": None, "CompensationAnnualMaximum": None,
+        "PayRangeVisible": False, "PayRange": {"PayRangeMinimum": None, "PayRangeMaximum": None},
+        **over,
+    }
+    return ("<html><script>var x = { logoHref: 'https://www.lakeview.edu/', };"
+            f"opportunity = new US.Opportunity.CandidateOpportunityDetail({json.dumps(opp)});</script></html>")
+
+
+def test_is_ultipro():
+    assert is_ultipro("https://recruiting.ultipro.com/abc123/JobBoard/x/OpportunityDetail?opportunityId=y")
+    assert is_ultipro("https://recruiting2.ultipro.com/abc123/JobBoard/x")
+    assert not is_ultipro("https://example.com/jobs/1")
+
+
+def test_parse_ultipro():
+    d = parse_ultipro(_ultipro_page())
+    assert d["title"] == "Data Engineer"
+    assert d["company"] == "Lakeview College"
+    assert d["location"] == "Madison, WI"
+    assert d["work_mode"] == "Hybrid"
+    assert d["salary"] == "$70,000 - $85,000 annually"
+    assert d["date_posted"] == "2026-12-10"
+
+
+def test_parse_ultipro_pay_fields_and_fallbacks():
+    d = parse_ultipro(_ultipro_page(CompensationAnnualMinimum=60000, CompensationAnnualMaximum=75000,
+                                    Description="<p>Join our team.</p>"))
+    assert d["salary"] == "$60,000 – $75,000 a year"
+    assert d["company"] == "Lakeview"  # no full name in the text: the domain's name
+    assert parse_ultipro("<html>no posting</html>") is None

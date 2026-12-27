@@ -12,7 +12,7 @@ A self-hosted job application tracker. Paste a job URL and it scrapes the postin
 
 ## Features
 
-- **Paste-to-scrape:** the Greenhouse API for Greenhouse links, JSON-LD, then HTML parsing, then headless Chromium, then an optional Claude fallback. Whatever it finds pre-fills an editable form.
+- **Paste-to-scrape:** the Greenhouse API and UltiPro's embedded data where they apply, JSON-LD, then HTML parsing, then headless Chromium, then an optional Claude fallback. Whatever it finds pre-fills an editable form.
 - **Email capture:** reads Gmail (read-only), classifies application emails with Claude (confirmation, assessment, interview, offer, rejection), matches them to jobs, and proposes changes for **Approve / Edit / Dismiss**. Every change can be undone, and only metadata is stored, never email bodies.
 - **One job per application:** URLs and emails are linked by requisition ID, Gmail thread, and company plus title. Duplicates can be merged.
 - **Upcoming:** assessment deadlines and interview times read from emails, with a calendar and Google Calendar links.
