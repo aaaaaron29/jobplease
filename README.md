@@ -17,7 +17,7 @@ A self-hosted job application tracker. Paste a job URL and it scrapes the postin
 - **One job per application:** URLs and emails are linked by requisition ID, Gmail thread, and company plus title. Duplicates can be merged.
 - **Upcoming:** assessment deadlines and interview times read from emails, with a calendar and Google Calendar links.
 - **H-1B history:** per-employer approvals from the USCIS H-1B Employer Data Hub, plus "no sponsorship" wording found in postings.
-- **Views:** a sortable, filterable table; a drag-and-drop Kanban; weekly goals; outreach contacts per job; CSV import and export.
+- **Views:** a sortable, filterable table; a drag-and-drop Kanban; a flow chart of where applications went; weekly goals; outreach contacts per job; CSV import and export.
 - **Single user, password login:** runs locally, or as a Vercel frontend with a small VPS backend.
 
 Details: [docs/FEATURES.md](docs/FEATURES.md). Design decisions: [docs/DECISIONS.md](docs/DECISIONS.md).

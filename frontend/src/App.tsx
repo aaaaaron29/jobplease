@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Briefcase, Download, Upload, Search, Settings as SettingsIcon, LayoutGrid, Table as TableIcon, AlertCircle, Trash2, BarChart2, MessageSquare, LogOut, Inbox, CalendarClock } from "lucide-react";
+import { Briefcase, Download, Upload, Search, Settings as SettingsIcon, LayoutGrid, Table as TableIcon, Workflow, AlertCircle, Trash2, BarChart2, MessageSquare, LogOut, Inbox, CalendarClock } from "lucide-react";
 import { api, auth, deadlines, email, ApiError, AUTH_REQUIRED_EVENT, DEMO } from "./api";
 import { LoginScreen } from "./components/LoginScreen";
 import { InboxView } from "./components/InboxView";
@@ -13,6 +13,7 @@ import { ScrapeBar } from "./components/ScrapeBar";
 import { StatsBar } from "./components/StatsBar";
 import { TableView } from "./components/TableView";
 import { KanbanView } from "./components/KanbanView";
+import { FlowView } from "./components/FlowView";
 import { JobPanel, panelFromScrape } from "./components/JobPanel";
 import { SettingsModal } from "./components/SettingsModal";
 import { ImportModal } from "./components/ImportModal";
@@ -27,7 +28,7 @@ function Inner({ onLogout }: { onLogout: () => void }) {
   const [emailStatus, setEmailStatus] = useState<EmailStatus | null>(null);
   const [matchPrompt, setMatchPrompt] = useState<ScrapedJob | null>(null);
   const [tzLabel, setTzLabel] = useState(zoneLabel());
-  const [view, setView] = useState<"table" | "kanban">("table");
+  const [view, setView] = useState<"table" | "kanban" | "flow">("table");
   const [openJob, setOpenJob] = useState<Job | Partial<Job> | null>(null);
   const [search, setSearch] = useState("");
   const [filterStatus, setFilterStatus] = useState<string>("All");
@@ -307,6 +308,13 @@ function Inner({ onLogout }: { onLogout: () => void }) {
               >
                 <LayoutGrid size={14} /> Kanban
               </button>
+              <button
+                className={`px-3 py-2 text-sm flex items-center gap-1 ${view === "flow" ? "bg-accent text-white" : "bg-white"}`}
+                onClick={() => setView("flow")}
+                title="Where applications went: applied, heard back, interview, offer"
+              >
+                <Workflow size={14} /> Flow
+              </button>
             </div>
           </div>
 
@@ -334,6 +342,8 @@ function Inner({ onLogout }: { onLogout: () => void }) {
               followUpDays={followUpDays}
               filterStaleOnly={filterStaleOnly}
             />
+          ) : view === "flow" ? (
+            <FlowView jobs={filtered} onOpen={(j) => setOpenJob(j)} />
           ) : (
             <KanbanView
               jobs={filterStaleOnly ? filtered.filter((j) => isStale(j, followUpDays)) : filtered}

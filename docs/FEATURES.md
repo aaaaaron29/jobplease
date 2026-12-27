@@ -53,9 +53,10 @@ This stores only an Argon2 hash (`APP_PASSWORD_HASH` in `.env`) and signs out ev
   - `python -m backend.cli import-h1b` downloads the data (about 100 MB per year, streamed and added up; only per-employer totals are kept, about 40 MB in `jobs.db`). Re-run it once a year after a fiscal year closes (Sep 30).
 - **Tracking fields:** title, company, location, work mode, salary, status, date applied, notes, resume version, priority (1–5 stars), URL, full description + summary.
 - **Statuses:** Saved → Applied → Assessment → Phone Screen → Interview → Offer → Rejected → Ghosted. Assessment covers online or virtual assessments, coding tests, and take-homes.
-- **Two views:**
+- **Three views:**
   - **Table:** sortable, filterable, full-text search, bulk status update + bulk delete.
   - **Kanban:** drag-and-drop cards between status columns (`@dnd-kit`).
+  - **Flow:** a chart of where applications went: Applied, Heard back (assessment, phone screen or later), Interview, Offer, with the jobs that stopped at each stage split into Rejected, Ghosted and Waiting. Each job counts once, at the furthest stage in its status history. It follows the current filters; clicking a block lists its jobs, and a table below gives the same numbers.
 - **Stats bar:** totals per status, response rate, average days in current status.
 - **Follow-up reminders:** jobs in "Applied" with no update for *N* days are flagged with an icon and surfaced in a banner. Threshold is configurable in **Settings** (gear icon, top right).
 - **Status history:** every status change is logged with a timestamp (used for accurate avg-time-in-status).
@@ -131,6 +132,7 @@ job-tracker/
         StatsBar.tsx
         TableView.tsx
         KanbanView.tsx
+        FlowView.tsx
         JobPanel.tsx
         SettingsModal.tsx
         Stars.tsx
