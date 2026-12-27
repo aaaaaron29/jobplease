@@ -1,4 +1,4 @@
-"""Tiered scraper: JSON-LD → BS4 → Playwright → optional LLM extraction."""
+"""Tiered scraper: board APIs → JSON-LD → BS4 → Playwright → optional LLM extraction."""
 
 import html
 import logging
@@ -7,6 +7,7 @@ import requests
 from urllib.parse import urljoin
 from backend import config, llm
 from .url_guard import BlockedURLError, check_url
+from .greenhouse import scrape_greenhouse
 from .jsonld import extract_jsonld
 from .html_parse import parse_html
 from .playwright_scrape import fetch_with_playwright
@@ -84,6 +85,14 @@ def _scrape_job(url: str) -> dict:
         "source": "manual",
         "partial": True,
     }
+
+    # Tier 0: boards with a public API (Greenhouse pages have no JSON-LD).
+    data = scrape_greenhouse(url, _fetch)
+    if data and not _empty(data):
+        result.update(data)
+        result["source"] = "greenhouse"
+        result["partial"] = False
+        return result
 
     html = _fetch(url)
 

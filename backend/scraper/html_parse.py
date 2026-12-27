@@ -4,6 +4,8 @@ import re
 from urllib.parse import urlparse
 from bs4 import BeautifulSoup
 
+from .text_fields import find_salary, find_work_mode
+
 
 def _meta(soup, *names):
     for n in names:
@@ -53,20 +55,8 @@ def parse_html(html: str, url: str = "") -> dict:
 
     company = _meta(soup, "og:site_name") or _domain_company(url)
 
-    # Light location/remote heuristics
-    work_mode = ""
-    blob = (description + " " + body_text).lower()
-    if "remote" in blob[:1500]:
-        work_mode = "Remote"
-    elif "hybrid" in blob[:1500]:
-        work_mode = "Hybrid"
-    elif "on-site" in blob[:1500] or "onsite" in blob[:1500]:
-        work_mode = "Onsite"
-
-    salary = ""
-    m = re.search(r"\$\s?\d{2,3}[,\d]*\s?(?:[-–to]+\s?\$?\s?\d{2,3}[,\d]*)?(?:\s?(?:k|K|/yr|per year))?", body_text)
-    if m:
-        salary = m.group(0).strip()
+    work_mode = find_work_mode("", description + " " + body_text)
+    salary = find_salary(body_text)
 
     return {
         "title": title,

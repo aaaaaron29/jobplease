@@ -67,12 +67,26 @@ export function ImportModal({ open, jobs, onClose, onDone }: {
     return job;
   }
 
+  /** Statuses to pass through, in order, ending at the final one. Stages at or past the final one are dropped. */
+  function stepsFor(r: ParsedImport["rows"][number], final: string): string[] {
+    const rank = (s: string) => STATUSES.indexOf(s as Job["status"]);
+    const ends = final === "Rejected" || final === "Ghosted";
+    const before = r.passed.filter((s) => ends || rank(s) < rank(final)).sort((a, b) => rank(a) - rank(b));
+    return [...new Set([...before, final])];
+  }
+
   async function run() {
-    const list = toAdd.map(finalJob);
+    const list = toAdd.map((r) => { const job = finalJob(r); return { job, steps: stepsFor(r, job.status as string) }; });
     let failed = 0;
     setProgress({ done: 0, total: list.length, failed: 0 });
     for (let i = 0; i < list.length; i++) {
-      try { await api.createJob(list[i]); } catch { failed++; }
+      try {
+        // Create at the first stage, then step to the final status, so the history (which the
+        // Flow view reads) records stages like an interview that ended in Ghosted.
+        const { job, steps } = list[i];
+        const created = await api.createJob({ ...job, status: steps[0] as Job["status"] });
+        for (const st of steps.slice(1)) await api.updateJob(created.id, { status: st as Job["status"] });
+      } catch { failed++; }
       setProgress({ done: i + 1, total: list.length, failed });
     }
     onDone();

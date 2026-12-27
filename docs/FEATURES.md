@@ -23,7 +23,7 @@ This stores only an Argon2 hash (`APP_PASSWORD_HASH` in `.env`) and signs out ev
 
 ## Features
 
-- **Paste-to-scrape:** drop a job URL, the scraper tries JSON-LD → HTML parsing → headless Chromium → LLM extraction. Whatever it gets pre-fills an editable form.
+- **Paste-to-scrape:** drop a job URL, the scraper tries the Greenhouse Job Board API (Greenhouse links) → JSON-LD → HTML parsing → headless Chromium → LLM extraction. Whatever it gets pre-fills an editable form.
 - **One job per application:** a pasted URL and the application's emails feed the same job.
   - Jobs and emails are linked by posting or requisition ID (e.g. a Greenhouse job number, "Req. ID: 4821", Workday `R0456789`), Gmail thread, and company plus title.
   - A confirmation email moves a Saved job to Applied instead of creating a duplicate.
@@ -109,6 +109,8 @@ job-tracker/
       h1b.py              # H-1B import status, employer search
     scraper/
       orchestrator.py     # tier dispatcher
+      greenhouse.py       # Greenhouse Job Board API
+      text_fields.py      # salary and work-mode guesses from text
       jsonld.py           # JobPosting structured data
       html_parse.py       # BS4 fallback
       playwright_scrape.py# headless render
@@ -143,7 +145,9 @@ job-tracker/
 
 ## Notes on scraping
 
-- **Greenhouse, Lever, Ashby:** usually have clean JSON-LD → tier 1 succeeds.
+- **Greenhouse:** job pages carry no JSON-LD, so Greenhouse links go to the public Job Board API, which gives the real company name, location, posted date and any pay range.
+- **Lever, Ashby:** usually have clean JSON-LD → tier 1 succeeds.
+- **Salary and work mode:** when a page does not give them as data, they are read from the description: pay ranges near words like "salary" are preferred, and company figures such as "$200M in ARR" are skipped.
 - **LinkedIn:** aggressively blocks; Playwright may render but content can still be gated. The LLM tier helps, otherwise paste manually.
 - **Workday:** JS-rendered → Playwright is the realistic path.
 - **Indeed:** mixed; varies by listing.

@@ -39,6 +39,9 @@ const ALIASES: Record<string, string> = {
   note: "notes", comments: "notes",
 };
 
+/** Date columns for a stage the job passed through: recorded in its status history on import. */
+const STAGE_DATES: Record<string, string> = { interview_date: "Interview", offer_date: "Offer" };
+
 /** Columns with no field of their own, kept as a line in the notes. */
 const NOTE_LINES: Record<string, string> = {
   interview_date: "Interview", rejected_date: "Rejected", offer_date: "Offer", follow_up_date: "Follow up",
@@ -47,6 +50,7 @@ const NOTE_LINES: Record<string, string> = {
 export interface ImportRow {
   job: Partial<Job>;
   rawStatus: string; // as written in the file, before mapping
+  passed: string[]; // stages a date column says the job reached, e.g. ["Interview"]
 }
 
 export interface ParsedImport {
@@ -69,16 +73,20 @@ export function toImportRows(table: string[][]): ParsedImport {
   const rows = body.map((cells) => {
     const job: Record<string, unknown> = {};
     const extra: string[] = [];
+    const passed: string[] = [];
     keys.forEach((k, i) => {
       const v = (cells[i] ?? "").trim();
       if (!v) return;
       if ((FIELDS as readonly string[]).includes(k)) job[k] = v;
       else if (k === "priority") { const p = parseInt(v, 10); if (p >= 1 && p <= 5) job.priority = p; }
-      else if (k in NOTE_LINES) extra.push(`${NOTE_LINES[k]}: ${v}`);
+      else if (k in NOTE_LINES) {
+        extra.push(`${NOTE_LINES[k]}: ${v}`);
+        if (k in STAGE_DATES) passed.push(STAGE_DATES[k]);
+      }
     });
     if (extra.length) job.notes = [job.notes, ...extra].filter(Boolean).join("\n");
     const rawStatus = String(job.status ?? "");
-    return { job: job as Partial<Job>, rawStatus };
+    return { job: job as Partial<Job>, rawStatus, passed };
   }).filter((r) => r.job.title || r.job.company);
   return { rows, ignored };
 }

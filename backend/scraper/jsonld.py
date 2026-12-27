@@ -4,6 +4,8 @@ import json
 import re
 from bs4 import BeautifulSoup
 
+from .text_fields import find_salary, find_work_mode
+
 
 def _walk(obj):
     """Yield every dict in a nested JSON structure."""
@@ -79,4 +81,7 @@ def _from_jobposting(node: dict) -> dict:
             elif val.get("value"):
                 out["salary"] = f"{cur} {val.get('value')} {unit}".strip()
 
+    # Many boards leave these out of the JSON-LD but state them in the description.
+    out["salary"] = out["salary"] or find_salary(out["description"])
+    out["work_mode"] = out["work_mode"] or find_work_mode(out["location"], out["description"])
     return out
